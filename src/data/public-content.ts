@@ -1,8 +1,15 @@
 import { mediaUrl } from '../admin/mediaFiles'
 import {
+  isTournamentCallStatus,
+  isTournamentGender,
+  isTournamentVenue,
+  type TournamentCall,
+} from '../utils/tournament-phase'
+import {
   PUBLIC_CONTACT_SELECT,
   PUBLIC_PHOTOS_SELECT,
   PUBLIC_SPONSORS_SELECT,
+  PUBLIC_TOURNAMENT_CALLS_SELECT,
 } from './queries'
 import { getSupabaseClient } from './supabase-client'
 
@@ -61,6 +68,56 @@ export async function loadPublicPhotos(): Promise<PublicPhoto[]> {
       const url = mediaUrl(row.storage_path)
       return url === null ? [] : [{ url, caption: row.caption }]
     })
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The calls the home can announce: open, closed or started. A draft is hidden
+ * by row level security from a visitor, and asked for by status here anyway,
+ * because a general administrator browsing the public site is allowed to read
+ * drafts and must not see one announced. Cancelled and finished calls are never
+ * announced, so they are not fetched.
+ */
+const ANNOUNCED_CALL_STATUSES = ['open', 'closed', 'started'] as const
+
+/**
+ * The live tournament calls, for `tournamentPhase()` to turn into the upcoming
+ * list and the fold. Every failure answers an empty list, and an empty list is
+ * exactly today's home: no announcement, nothing folded.
+ */
+export async function loadUpcomingTournaments(): Promise<TournamentCall[]> {
+  try {
+    const client = await getSupabaseClient()
+    if (!client) return []
+    const { data, error } = await client
+      .from('tournament_calls')
+      .select(PUBLIC_TOURNAMENT_CALLS_SELECT)
+      .in('status', ANNOUNCED_CALL_STATUSES)
+    if (error || !data) return []
+    return data.flatMap((row) =>
+      isTournamentCallStatus(row.status)
+        ? [
+            {
+              id: row.id,
+              name: row.name,
+              competitionKey:
+                row.competition_key === 'beer' || row.competition_key === 'wubl'
+                  ? row.competition_key
+                  : null,
+              startsOn: row.starts_on,
+              venue: isTournamentVenue(row.venue) ? row.venue : null,
+              venueNote: row.venue_note,
+              status: row.status,
+              registrationClosesOn: row.registration_closes_on,
+              gender: isTournamentGender(row.gender) ? row.gender : null,
+              totalPlayers: row.total_players,
+              depositCents: row.deposit_cents,
+            },
+          ]
+        : [],
+    )
   } catch {
     return []
   }

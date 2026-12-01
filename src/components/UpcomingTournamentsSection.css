@@ -1,0 +1,111 @@
+/*
+ * The coming tournaments. The `.card` treatment from `docs/design-tokens.md`
+ * (translucent panel, hairline border, no radius, no shadow), with a gold top
+ * rule because this is the one block on the home that is news.
+ *
+ * `min()` in the column keeps a 375px phone from scrolling sideways: the card
+ * minimum is wider than what is left of the screen after the gutters.
+ */
+
+.upcoming {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.upcoming__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--card-padding-y) var(--card-padding-x);
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-top: var(--border-width-accent) solid var(--color-accent);
+}
+
+.upcoming__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.upcoming__status,
+.upcoming__competition {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-condensed);
+  font-size: var(--text-3xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  line-height: var(--leading-display);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.upcoming__status--open {
+  border-color: var(--color-positive-line);
+  background: var(--color-positive-fill);
+  color: var(--color-positive);
+}
+
+.upcoming__status--started {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.upcoming__competition--beer {
+  background: var(--color-comp-beer-fill);
+  border-color: var(--color-comp-beer-line);
+  color: var(--color-comp-beer-ink);
+}
+
+.upcoming__competition--wubl {
+  background: var(--color-comp-wubl-fill);
+  border-color: var(--color-comp-wubl-line);
+  color: var(--color-comp-wubl-ink);
+}
+
+.upcoming__name {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  color: var(--color-text-heading);
+  overflow-wrap: break-word;
+}
+
+.upcoming__facts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.upcoming__fact {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.upcoming__fact dt {
+  font-family: var(--font-condensed);
+  font-size: var(--text-3xs);
+  letter-spacing: var(--tracking-wider);
+  line-height: var(--leading-display);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.upcoming__fact dd {
+  font-size: var(--text-md);
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+/* A date or a place the league has not fixed yet: said, and quieter. */
+.upcoming__fact dd.upcoming__gap {
+  font-style: italic;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,15 @@
+.avatar-panel__rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+}
+
+/* Shown the way a player sees it: whole, inside a circle. */
+.avatar-panel__image {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+  border-radius: var(--radius-full);
+  border: var(--border-width-hairline) solid var(--color-border);
+  background: var(--color-bg);
+}

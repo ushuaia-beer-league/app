@@ -74,6 +74,14 @@ export const MANUAL_INTRO: readonly ManualBlock[] = [
     kind: 'text',
     text: 'Cada pantalla del panel tiene un link «¿Cómo funciona?» que trae directo a la sección que le corresponde. Si algo no se entiende, está mal escrito: avisá y lo arreglamos.',
   },
+  {
+    kind: 'text',
+    text: 'El menú está agrupado en **Partidos** (lista de partidos, equipos, fixture y categorías), **Marketing** (sponsors, fotos, textos, contacto, avatares y visitas) y **Administración** (vinculaciones, temporadas, convocatorias, plantillas, cuentas corrientes, administradores y este manual). Cada grupo se abre al pasar el mouse o al tocarlo, y cada rol ve solo lo que puede usar.',
+  },
+  {
+    kind: 'text',
+    text: 'Arriba a la derecha está la temporada con la que trabaja el panel. Partidos, equipos, fixture, sponsors y fotos muestran y guardan los datos de esa temporada. El panel abre en la temporada en curso y recuerda la última que elegiste en este navegador. Administración general ve además **Cargar próxima temporada**, que lleva a Temporadas para crearla. El sitio público sigue mostrando la temporada 2026.',
+  },
 ]
 
 export const MANUAL: readonly ManualSection[] = [
@@ -87,7 +95,15 @@ export const MANUAL: readonly ManualSection[] = [
       },
       {
         kind: 'text',
-        text: 'Para asignar un registro, buscá el nombre de la planilla y elegí la ficha deportiva. Si la ficha ya tiene un usuario confirmado, podés habilitarle la consulta privada desde esa misma pantalla.',
+        text: 'Para asignar un registro, buscá el nombre de la planilla y elegí la ficha deportiva. Asignar la ficha no le muestra nada al jugador: los jugadores no ven su cuenta corriente en **Mi cuenta**, ni siquiera con un usuario vinculado. Solo Administración general la consulta.',
+      },
+      {
+        kind: 'text',
+        text: 'En **Gestionar socios** se confirma si la persona es socia y se registra su cuota. Registrarse en el sitio solo crea una cuenta. En **Editar pagos y membresía** se puede completar el medio, la fecha de cada pago y el vencimiento cuando se conocen.',
+      },
+      {
+        kind: 'note',
+        text: '**Exportar CSV** incluye datos personales y financieros, y también cómo se anotó cada jugador y si quiere ser árbitro o mesa. Usalo solo para tareas de administración de la liga. Los campos vacíos corresponden a datos que todavía no se registraron: quien se registró antes de que existieran esas preguntas las tiene vacías, no en «No».',
       },
     ],
   },
@@ -110,6 +126,52 @@ export const MANUAL: readonly ManualSection[] = [
       {
         kind: 'note',
         text: 'El historial deportivo sigue asociado a la ficha de la liga. Los partidos jugados salen de las planillas disponibles. Los totales publicados pueden incluir partidos cuyo detalle individual todavía falta.',
+      },
+    ],
+  },
+  {
+    id: 'categorias',
+    title: 'Cómo se usan los niveles y las categorías',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'El **nivel** lo declara cada jugador al registrarse y es uno de tres: Principiante, Intermedio o Avanzado. La **categoría** es un número entero mayor que 0 que pone la organización; el jugador no la ve ni la puede cambiar.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'En **Categorías**, Administración general y Gestión deportiva ven a todos los jugadores con ficha y también las cuentas registradas que todavía no tienen ficha vinculada.',
+          'Los filtros de nombre, nivel y categoría se combinan. **Sin nivel** y **Sin categoría** muestran a quienes todavía no tienen ese dato.',
+          'La categoría se guarda en la ficha. Una cuenta sin ficha no puede tener categoría: primero hay que vincularla en **Vinculaciones**.',
+          'Para quitar una categoría, elegí **Editar categoría** y después **Quitar categoría**.',
+        ],
+      },
+      {
+        kind: 'note',
+        text: '**Exportar CSV** en esta pantalla baja solo lo que muestran los filtros: nombre, nivel, categoría y si tiene ficha. No incluye datos personales.',
+      },
+    ],
+  },
+  {
+    id: 'avatares',
+    title: 'Cómo se eligen los avatares',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'En **Mi cuenta**, cada jugador puede elegir un avatar de la lista que carga la liga o subir su propia foto. Si no elige nada, se muestran sus iniciales.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'En **Avatares** (Marketing), Comunicación y la Administración general cargan cada avatar con un nombre y una imagen. Conviene que la imagen sea cuadrada y con el dibujo centrado: se muestra entera dentro de un círculo.',
+          '**Subir** y **Bajar** cambian el orden en que los ven los jugadores. Cada cambio se guarda en el momento.',
+          '**Dejar de ofrecer** saca un avatar de la lista. Quien ya lo tenía pasa a ver sus iniciales hasta que elija otro, o hasta que lo vuelvas a ofrecer.',
+          '**Borrar** solo funciona con un avatar que nadie eligió. Si alguien lo eligió, la base no deja borrarlo: dejalo de ofrecer.',
+        ],
+      },
+      {
+        kind: 'note',
+        text: 'La foto propia de un jugador es un dato personal. Solo la ven el jugador, Gestión deportiva y la Administración general (por ejemplo en **Vinculaciones**). No aparece en el sitio público ni en ninguna exportación. Se guarda recortada en un cuadrado chico, y cuando el jugador la quita o elige un avatar de la lista, la foto se borra.',
       },
     ],
   },
@@ -338,6 +400,49 @@ export const MANUAL: readonly ManualSection[] = [
     ],
   },
   {
+    id: 'convocatorias',
+    title: 'Convocatorias: anunciar el próximo torneo',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'Una **convocatoria** anuncia un torneo que viene: su nombre, cuándo empieza, dónde se juega y, si ya se sabe, hasta cuándo hay inscripción. Es independiente de la temporada: en un mismo año puede haber varias.',
+      },
+      {
+        kind: 'list',
+        items: [
+          '**Se crea como borrador.** Un borrador no lo ve nadie fuera de la administración general: ni el sitio público ni los otros roles del panel.',
+          '**Con «Publicar» se hace pública** y la inscripción queda abierta. Desde ese momento el inicio del sitio cambia: muestra los **próximos torneos** con su fecha, nombre y lugar, y la temporada actual queda plegada en una caja bajo **«Torneos anteriores»**, que se abre para llegar a su fixture, sus tablas y sus equipos.',
+          '**La fecha y el lugar pueden faltar.** El sitio dice «Fecha a confirmar» o «Lugar a confirmar» en lugar de inventar nada. El lugar es Bahía, Poli u otro sitio escrito a mano, y se muestra tal cual se escribió.',
+          '**Después se puede cerrar la inscripción, marcar que el torneo empezó y marcar que terminó.** Mientras el torneo está en curso, la temporada anterior sigue plegada. Cuando termina, el inicio vuelve a verse como siempre. Ojo: si pasa la fecha de comienzo y nadie marcó que empezó, el sitio deja de anunciarlo y la temporada anterior se despliega de nuevo.',
+          '**Un torneo que no se va a jugar se cancela, no se borra.** Deja de anunciarse en el sitio y desde el panel no se puede volver atrás, por eso el panel pregunta antes. Un borrador no se cancela: se corrige.',
+          '**Los links de siempre siguen funcionando.** Plegar la temporada cambia solo el inicio; el fixture, las tablas y los equipos siguen en las mismas direcciones.',
+        ],
+      },
+      {
+        kind: 'subtitle',
+        text: 'Estructura, condiciones y cupos',
+      },
+      {
+        kind: 'list',
+        items: [
+          '**Tamaño:** cada torneo tiene un total fijo de jugadores y una cantidad de equipos; los equipos se arman a partir de ese total.',
+          '**Arqueros:** hace falta uno por equipo, y cada equipo puede sumar arqueros suplentes hasta el número que se configure.',
+          '**Condiciones:** el torneo es mixto o de mujeres, y tiene su propia **seña** para anotarse; el resto se paga cuando empieza el torneo.',
+          '**Cupos:** se cargan por torneo, por categoría o por posición, con un mínimo, un máximo o ambos. Nadie queda afuera por pasarse de un cupo: cuando exista la inscripción a cada torneo, quien se pase podrá quedar como suplente o en lista de espera.',
+          'El sitio público muestra de cada próximo torneo si es mixto o de mujeres, el total de jugadores y la seña. Los cupos no se publican.',
+        ],
+      },
+      {
+        kind: 'text',
+        text: 'En **Plantillas** se guarda un torneo tipo con todo lo anterior. **Lanzar convocatoria desde plantilla** crea una convocatoria en borrador con una copia de esos datos: cambiar la plantilla después no modifica las convocatorias ya creadas.',
+      },
+      {
+        kind: 'note',
+        text: 'Solo la administración general crea, edita, publica y cancela convocatorias y plantillas. Si no hay ninguna convocatoria publicada, el sitio se ve exactamente igual que antes.',
+      },
+    ],
+  },
+  {
     id: 'compartir',
     title: 'Compartir una tabla, un equipo o una foto',
     blocks: [
@@ -398,9 +503,12 @@ export const MANUAL: readonly ManualSection[] = [
           ['Administración general', 'Todo'],
           [
             'Gestión deportiva',
-            'Equipos, planteles, fixture y planillas de partido',
+            'Equipos, planteles, fixture, planillas de partido, categorías y vinculaciones',
           ],
-          ['Comunicación', 'Textos, fotos, sponsors y canales de contacto'],
+          [
+            'Comunicación',
+            'Textos, fotos, sponsors, avatares y canales de contacto',
+          ],
         ],
       },
       {
@@ -415,21 +523,11 @@ export const MANUAL: readonly ManualSection[] = [
     blocks: [
       {
         kind: 'text',
-        text: 'Nunca se guardan, ni se muestran, ni se registran en ninguna parte:',
-      },
-      {
-        kind: 'list',
-        items: [
-          'número de documento',
-          'fecha de nacimiento',
-          'teléfono',
-          'domicilio',
-          'si alguien pagó o no',
-        ],
+        text: 'El **domicilio** no se guarda nunca. Los datos deportivos públicos (tablas, planteles, planillas) llevan **el nombre y nada más**.',
       },
       {
         kind: 'text',
-        text: 'De las personas se guarda **el nombre y nada más**. Las planillas de inscripción tienen todo lo anterior; el sistema no lo toma. Es una decisión del documento funcional de la liga y está puesta también en la base, no solo en la pantalla.',
+        text: 'Cuando un jugador se registra en **Mi cuenta** deja su documento, fecha de nacimiento, teléfono, posición y nivel. También declara si se anota como **jugador** o como **suplente**, si un jugador prefiere quedar como suplente cuando no hay cupo, y si quiere ser **árbitro** o **mesa**. Esas respuestas son solo lo que la persona declara: no la suman a ningún plantel. Esos datos y las cuentas corrientes son privados: no aparecen en el sitio público y solo Administración general puede exportarlos. Los jugadores no ven su cuenta corriente: solo Administración general la consulta.',
       },
       {
         kind: 'text',

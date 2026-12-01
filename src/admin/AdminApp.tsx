@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
-import { SEED_2026 } from '../data/seed-2026'
+import { useCallback, useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import { ManualScreen } from './ManualScreen'
 import { AdminGate } from './AdminGate'
 import { AdminsScreen } from './AdminsScreen'
@@ -12,13 +11,26 @@ import { SeasonsScreen } from './SeasonsScreen'
 import { SponsorsScreen } from './SponsorsScreen'
 import { TeamsAdminScreen } from './TeamsAdminScreen'
 import { VisitsScreen } from './VisitsScreen'
-import { loadAdminMatches, type AdminMatch } from './adminQueries'
+import {
+  loadAdminMatches,
+  loadPhotos,
+  loadSponsors,
+  uploadMedia,
+  type AdminMatch,
+} from './adminQueries'
+import { AdminNav } from './AdminNav'
+import { SeasonPicker } from './SeasonPicker'
 import { can, useAdminSession } from './useAdminSession'
+import { useAdminSeason } from './useAdminSeason'
 import './AdminApp.css'
 import { TextsScreen } from './TextsScreen'
 import { MembershipStatementsScreen } from './MembershipStatementsScreen'
 import { PlayerLinksScreen } from './PlayerLinksScreen'
+import { PlayerCategoriesScreen } from './PlayerCategoriesScreen'
 import { ContactScreen } from './ContactScreen'
+import { AvatarsScreen } from './AvatarsScreen'
+import { TournamentCallsScreen } from './TournamentCallsScreen'
+import { TournamentTemplatesScreen } from './TournamentTemplatesScreen'
 
 /**
  * The back office.
@@ -31,12 +43,26 @@ import { ContactScreen } from './ContactScreen'
  * The matches list, the match sheet, the teams and their rosters, the fixture, the
  * seasons, the administrator list, the sponsors and the gallery are built.
  *
- * The season every screen works on is the seed's, which is the year the panel and
- * the public site already agree about. When the seasons screen can make another
- * year current, this is the one line that has to read it from there instead.
+ * The season the season-scoped screens work on is chosen in the bar, from the
+ * seasons the database has (`useAdminSeason`). Each of those screens is keyed by
+ * the year, so switching starts it from that season's rows instead of carrying
+ * another season's unsaved draft across.
  */
 export function AdminApp() {
   const { status, signIn, signOut, error } = useAdminSession()
+  const season = useAdminSeason()
+  const { year } = season
+
+  const readSponsors = useCallback(() => loadSponsors(year), [year])
+  const uploadSponsorLogo = useCallback(
+    (file: File) => uploadMedia('sponsors', year, file),
+    [year],
+  )
+  const readPhotos = useCallback(() => loadPhotos(year), [year])
+  const uploadPhoto = useCallback(
+    (file: File) => uploadMedia('photos', year, file),
+    [year],
+  )
 
   return (
     <AdminGate
@@ -52,53 +78,16 @@ export function AdminApp() {
               UBL <span className="admin__brand-rest">Administración</span>
             </p>
 
-            <nav className="admin__nav" aria-label="Secciones del panel">
-              <NavLink to="/admin" end>
-                Partidos
-              </NavLink>
-              {can(status.role, 'sport') && (
-                <NavLink to="/admin/equipos">Equipos</NavLink>
-              )}
-              {can(status.role, 'sport') && (
-                <NavLink to="/admin/fixture">Fixture</NavLink>
-              )}
-              {can(status.role, 'sport') && (
-                <NavLink to="/admin/vinculaciones">Vinculaciones</NavLink>
-              )}
-              {can(status.role, 'content') && (
-                <NavLink to="/admin/sponsors">Sponsors</NavLink>
-              )}
-              {can(status.role, 'content') && (
-                <NavLink to="/admin/fotos">Fotos</NavLink>
-              )}
-              {can(status.role, 'content') && (
-                <NavLink to="/admin/textos">Textos</NavLink>
-              )}
-              {can(status.role, 'content') && (
-                <NavLink to="/admin/contacto">Contacto</NavLink>
-              )}
-              {can(status.role, 'league') && (
-                <NavLink to="/admin/temporadas">Temporadas</NavLink>
-              )}
-              {can(status.role, 'league') && (
-                <NavLink to="/admin/cuentas-corrientes">
-                  Cuentas corrientes
-                </NavLink>
-              )}
-              {can(status.role, 'league') && (
-                <NavLink to="/admin/administradores">Administradores</NavLink>
-              )}
-              {/* Every role may look: whether the site is used is not a sporting
-               * decision and not a content one. */}
-              <NavLink to="/admin/visitas">Visitas</NavLink>
-              {/* And every role may read how the thing works. Asked for by the
-               * operator: «podría estar en las opciones de admin, como un
-               * manual», with free access. Knowing is not a permission. */}
-              <NavLink to="/admin/manual">Manual</NavLink>
-            </nav>
+            <AdminNav role={status.role} />
 
-            <p className="admin__who">
-              {status.email}
+            <div className="admin__who">
+              <SeasonPicker
+                season={season}
+                canCreate={can(status.role, 'league')}
+              />
+              <span className="admin__email" title={status.email}>
+                {status.email}
+              </span>
               <button
                 className="admin__signout"
                 type="button"
@@ -106,7 +95,7 @@ export function AdminApp() {
               >
                 Salir
               </button>
-            </p>
+            </div>
           </header>
 
           {/*
@@ -122,15 +111,12 @@ export function AdminApp() {
           */}
           <main className="admin__main">
             <Routes>
-              <Route index element={<MatchesRoute />} />
+              <Route index element={<MatchesRoute key={year} year={year} />} />
               <Route path="partidos/:matchId" element={<MatchSheetRoute />} />
               <Route
                 path="equipos"
                 element={
-                  <TeamsAdminScreen
-                    role={status.role}
-                    year={SEED_2026.season}
-                  />
+                  <TeamsAdminScreen key={year} role={status.role} year={year} />
                 }
               />
               {/* The team screens: `nuevo` and each team's slug resolve inside
@@ -138,35 +124,101 @@ export function AdminApp() {
               <Route
                 path="equipos/:slug"
                 element={
-                  <TeamsAdminScreen
-                    role={status.role}
-                    year={SEED_2026.season}
-                  />
+                  <TeamsAdminScreen key={year} role={status.role} year={year} />
                 }
               />
               <Route
                 path="fixture"
                 element={
-                  <FixtureScreen role={status.role} year={SEED_2026.season} />
+                  <FixtureScreen key={year} role={status.role} year={year} />
                 }
               />
-              {can(status.role, 'sport') && (
-                <Route path="vinculaciones" element={<PlayerLinksScreen />} />
-              )}
-              {can(status.role, 'league') && (
-                <Route
-                  path="cuentas-corrientes"
-                  element={<MembershipStatementsScreen />}
-                />
-              )}
+              <Route
+                path="vinculaciones"
+                element={
+                  can(status.role, 'sport') ? (
+                    <PlayerLinksScreen />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
+              />
+              <Route
+                path="categorias"
+                element={
+                  can(status.role, 'sport') ? (
+                    <PlayerCategoriesScreen />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
+              />
+              <Route
+                path="cuentas-corrientes"
+                element={
+                  can(status.role, 'league') ? (
+                    <MembershipStatementsScreen />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
+              />
               <Route path="manual" element={<ManualScreen />} />
-              <Route path="sponsors" element={<SponsorsScreen />} />
-              <Route path="fotos" element={<PhotosScreen />} />
+              <Route
+                path="sponsors"
+                element={
+                  <SponsorsScreen
+                    key={year}
+                    load={readSponsors}
+                    upload={uploadSponsorLogo}
+                  />
+                }
+              />
+              <Route
+                path="fotos"
+                element={
+                  <PhotosScreen
+                    key={year}
+                    load={readPhotos}
+                    upload={uploadPhoto}
+                  />
+                }
+              />
               <Route path="textos" element={<TextsScreen />} />
               <Route path="contacto" element={<ContactScreen />} />
               <Route
+                path="avatares"
+                element={
+                  can(status.role, 'content') ? (
+                    <AvatarsScreen />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
+              />
+              <Route
                 path="temporadas"
                 element={<SeasonsScreen role={status.role} />}
+              />
+              <Route
+                path="convocatorias"
+                element={
+                  can(status.role, 'league') ? (
+                    <TournamentCallsScreen role={status.role} />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
+              />
+              <Route
+                path="plantillas"
+                element={
+                  can(status.role, 'league') ? (
+                    <TournamentTemplatesScreen role={status.role} />
+                  ) : (
+                    <NotAllowed />
+                  )
+                }
               />
               <Route
                 path="administradores"
@@ -185,14 +237,14 @@ export function AdminApp() {
 }
 
 /** The matches list, with its own loading and its own failure. */
-function MatchesRoute() {
+function MatchesRoute({ year }: { year: number }) {
   const [matches, setMatches] = useState<readonly AdminMatch[] | null>(null)
   const [because, setBecause] = useState<string | null>(null)
 
   useEffect(() => {
     let current = true
 
-    void loadAdminMatches(SEED_2026.season).then((result) => {
+    void loadAdminMatches(year).then((result) => {
       if (!current) return
       if (result.ok) setMatches(result.data)
       else setBecause(result.because)
@@ -201,7 +253,7 @@ function MatchesRoute() {
     return () => {
       current = false
     }
-  }, [])
+  }, [year])
 
   // Named by the rows the database just answered, never by the seed: a team
   // renamed in the panel keeps its list naming it right, and a brand-new team
@@ -235,6 +287,14 @@ function MatchesRoute() {
   }
 
   return <MatchesScreen matches={matches} teamName={teamName} />
+}
+
+function NotAllowed() {
+  return (
+    <p className="admin__error" role="alert">
+      Tu rol no tiene acceso a esta pantalla.
+    </p>
+  )
 }
 
 function Pending({ name }: { name: string }) {

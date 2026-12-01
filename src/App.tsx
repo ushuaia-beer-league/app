@@ -5,14 +5,18 @@ import { GallerySection } from './components/GallerySection'
 import { HeroSection } from './components/HeroSection'
 import { HistorySection } from './components/HistorySection'
 import { LeaguesSection } from './components/LeaguesSection'
+import { PreviousTournamentsSection } from './components/PreviousTournamentsSection'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteNav } from './components/SiteNav'
 import { SponsorsSection } from './components/SponsorsSection'
 import { TeamsSection } from './components/TeamsSection'
+import { UpcomingTournamentsSection } from './components/UpcomingTournamentsSection'
+import { todayIso } from './components/dates'
 import {
   loadContactChannels,
   loadPublicPhotos,
   loadPublicSponsors,
+  loadUpcomingTournaments,
   type PublicContactChannel,
   type PublicPhoto,
   type PublicSponsor,
@@ -31,6 +35,7 @@ import {
 } from './utils/site-routes'
 import { useT } from './i18n/useLanguage'
 import { NewVersionBanner } from './components/NewVersionBanner'
+import { tournamentPhase, type TournamentCall } from './utils/tournament-phase'
 
 /**
  * The public site, as separate pages.
@@ -65,6 +70,7 @@ export function App() {
   const [sponsors, setSponsors] = useState<PublicSponsor[]>([])
   const [photos, setPhotos] = useState<PublicPhoto[]>([])
   const [channels, setChannels] = useState<PublicContactChannel[]>([])
+  const [calls, setCalls] = useState<TournamentCall[]>([])
 
   // Loaded once, like the season: the prose changes when somebody edits it in the
   // panel, not per navigation, and a failed load is simply the built-in text.
@@ -82,10 +88,17 @@ export function App() {
     void loadContactChannels().then((rows) => {
       if (current) setChannels(rows)
     })
+    void loadUpcomingTournaments().then((rows) => {
+      if (current) setCalls(rows)
+    })
     return () => {
       current = false
     }
   }, [])
+
+  // With no live call this is an empty list and no fold, which is the home
+  // exactly as it was before calls existed: a failed load costs nothing else.
+  const phase = tournamentPhase(calls, todayIso())
 
   const route = routeFor(withoutCompetition(pathname))
   const competition = competitionFor(pathname)
@@ -126,6 +139,16 @@ export function App() {
             <HeroSection season={season?.season} />
             {/* Opaque and above the pinned hero, so the story slides over it. */}
             <div className="home__over">
+              {/* Once the league publishes the call for the next tournament,
+               * the home leads with it and the season that is ending folds into
+               * a box under "Torneos anteriores". Its pages keep their
+               * addresses; only the home changes. */}
+              {phase.collapsePrevious && (
+                <>
+                  <UpcomingTournamentsSection tournaments={phase.upcoming} />
+                  <PreviousTournamentsSection season={season?.season} />
+                </>
+              )}
               <HistorySection overrides={overrides} />
               {/* The operators asked for the sponsors on the front page too, under
                * the story: whoever pays for the ice gets seen without a click. The

@@ -43,24 +43,50 @@ export async function loadPlayerAccount(userId: string) {
   return { account: resultData(account), request: resultData(request) }
 }
 
+export interface RegistrationDetails {
+  document: string
+  birthDate: string
+  phone: string
+  position: string
+  sportLevel: string
+  tournament: string
+  declaredMember: boolean
+  /** Signs up to play, or only to come in as a substitute. Neither puts anyone on a roster. */
+  registrationRole: RegistrationRole
+  /** A player who would rather stay on as a substitute than be left out when no spot is left. */
+  substituteIfFull: boolean
+  wantsReferee: boolean
+  wantsTable: boolean
+}
+
+export type RegistrationRole = 'player' | 'substitute'
+
 export async function registerPlayer(
   userId: string,
   username: string,
   fullName: string,
+  details: RegistrationDetails,
 ) {
   const client = await playerClient()
-  const account = resultData(
-    await client
-      .from('player_accounts')
-      .insert({
-        user_id: userId,
-        username: username.trim().toLowerCase(),
-        full_name: fullName.trim(),
-      })
-      .select('*')
-      .single(),
+  resultData(
+    await client.rpc('save_player_registration', {
+      p_user_id: userId,
+      p_username: username,
+      p_full_name: fullName,
+      p_document: details.document,
+      p_birth_date: details.birthDate,
+      p_phone: details.phone,
+      p_position: details.position,
+      p_sport_level: details.sportLevel,
+      p_declared_tournament: details.tournament,
+      p_declared_member: details.declaredMember,
+      p_registration_role: details.registrationRole,
+      p_substitute_if_full:
+        details.registrationRole === 'player' && details.substituteIfFull,
+      p_wants_referee: details.wantsReferee,
+      p_wants_table: details.wantsTable,
+    }),
   )
-  if (account?.user_id !== userId) throw new Error('The session changed')
 }
 
 export async function requestPlayerLink(playerId: string) {

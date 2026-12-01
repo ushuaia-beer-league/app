@@ -77,6 +77,7 @@ const TRANSLATED = LANGUAGES.filter((language) => language !== 'es')
  */
 const SAME_AS_SPANISH: Readonly<Record<string, readonly string[]>> = {
   en: [
+    'No',
     'Fixture',
     'Playoffs',
     'Sponsors',
@@ -84,8 +85,13 @@ const SAME_AS_SPANISH: Readonly<Record<string, readonly string[]>> = {
     'Hockey',
     // The same word in English, and in Portuguese below.
     'Semifinal',
+    // The league already says the position in English.
+    'Center',
   ],
   'pt-BR': [
+    // The position is the same word in Portuguese.
+    'Ala',
+    'Cancelar',
     'Ligas',
     'Fotos',
     'Todas',

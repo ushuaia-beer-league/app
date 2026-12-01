@@ -74,6 +74,30 @@ export const PUBLIC_SPONSORS_SELECT = 'name, url, logo_path, display_order'
 /** The published gallery. */
 export const PUBLIC_PHOTOS_SELECT = 'storage_path, caption, display_order'
 
+/**
+ * The tournament calls the home announces. Row level security already hides a
+ * draft from a visitor, and the loader still filters by status, because a
+ * general administrator browsing the public site is allowed to read drafts.
+ *
+ * Of the structure, the home shows the size, the gender condition and the
+ * deposit. The team count, the goalkeeper allowance and the total fee are the
+ * panel's, so they are not asked for here.
+ */
+export const PUBLIC_TOURNAMENT_CALLS_SELECT =
+  'id, name, competition_key, starts_on, venue, venue_note, status, registration_closes_on, gender, total_players, deposit_cents'
+
+/** The panel's list of calls, which also carries the season it may be linked to. */
+export const ADMIN_TOURNAMENT_CALLS_SELECT =
+  'id, name, competition_key, season_id, starts_on, venue, venue_note, status, registration_closes_on, created_at, total_players, team_count, substitute_goalkeepers_per_team, gender, deposit_cents, total_fee_cents'
+
+/** The panel's tournament templates. General administrator only. */
+export const TOURNAMENT_TEMPLATES_SELECT =
+  'id, name, competition_key, total_players, team_count, substitute_goalkeepers_per_team, gender, deposit_cents, total_fee_cents, created_at'
+
+/** The quota rules of the calls and templates the signed-in role may read. */
+export const TOURNAMENT_QUOTA_RULES_SELECT =
+  'id, template_id, call_id, dimension, match_value, min_count, max_count, sort_order'
+
 /** The league's contact channels, as the public site and the panel read them. */
 export const PUBLIC_CONTACT_SELECT =
   'id, label, href, glyph, display_order, active'

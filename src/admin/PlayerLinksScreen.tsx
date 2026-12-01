@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AvatarBadge } from '../player/AccountAvatar'
+import { loadAccountAvatars, type AccountAvatar } from '../player/avatarQueries'
 import { PlayerPicker } from '../player/PlayerPicker'
 import {
   loadPlayerCatalog,
@@ -83,6 +85,10 @@ function ReviewLinks({
   const [saving, setSaving] = useState(false)
   const decisionPanel = useRef<HTMLElement>(null)
   const [error, setError] = useState<string | null>(null)
+  // Decoration only: if the avatars cannot be read, every account shows its
+  // initials and the screen works exactly as before.
+  const avatars = usePlayerResource(loadAccountAvatars)
+  const avatarOf = (userId: string) => avatars.data?.get(userId) ?? null
   const byUser = new Map(
     data.accounts.map((account) => [account.user_id, account]),
   )
@@ -158,6 +164,7 @@ function ReviewLinks({
                 key={request.id}
                 request={request}
                 account={account}
+                avatar={avatarOf(account.user_id)}
                 disabled={saving}
                 available={!occupied.has(request.player_id)}
                 onDecision={propose}
@@ -184,8 +191,14 @@ function ReviewLinks({
         <ul className="player-list">
           {unlinked.map((account) => (
             <li key={account.user_id} className="player-actions">
-              <span>
-                {account.full_name} · @{account.username}
+              <span className="avatar-named">
+                <AvatarBadge
+                  avatar={avatarOf(account.user_id)}
+                  name={account.full_name}
+                />
+                <span>
+                  {account.full_name} · @{account.username}
+                </span>
               </span>
               <button
                 className="player-action player-action--quiet"
@@ -211,9 +224,15 @@ function ReviewLinks({
             (account) =>
               account.player_id && (
                 <li key={account.user_id} className="player-actions">
-                  <span>
-                    {account.full_name} · @{account.username} →{' '}
-                    {account.player?.full_name ?? 'Ficha de la liga'}
+                  <span className="avatar-named">
+                    <AvatarBadge
+                      avatar={avatarOf(account.user_id)}
+                      name={account.full_name}
+                    />
+                    <span>
+                      {account.full_name} · @{account.username} →{' '}
+                      {account.player?.full_name ?? 'Ficha de la liga'}
+                    </span>
                   </span>
                   <button
                     className="player-action player-action--quiet"
@@ -308,12 +327,14 @@ function ReviewLinks({
 function RequestRow({
   request,
   account,
+  avatar,
   available,
   disabled,
   onDecision,
 }: {
   request: Request
   account: Account
+  avatar: AccountAvatar
   available: boolean
   disabled: boolean
   onDecision: (decision: Decision) => void
@@ -330,9 +351,12 @@ function RequestRow({
     })
   return (
     <li>
-      <p>
-        {account.full_name} · @{account.username} solicita la ficha{' '}
-        <strong>{playerName}</strong>
+      <p className="avatar-named">
+        <AvatarBadge avatar={avatar} name={account.full_name} />
+        <span>
+          {account.full_name} · @{account.username} solicita la ficha{' '}
+          <strong>{playerName}</strong>
+        </span>
       </p>
       {context.length > 0 && <p>{context.join(' / ')}</p>}
       {!available && <p>Esa ficha ya está vinculada.</p>}

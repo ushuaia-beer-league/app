@@ -81,7 +81,7 @@ export interface AdminMatch {
 /** The one shape a caller has to handle: it worked, or it did not and why. */
 export type Result<T> = { ok: true; data: T } | { ok: false; because: string }
 
-const NO_CONNECTION =
+export const NO_CONNECTION =
   'Esta versión del sitio se publicó sin la conexión a la base.'
 
 /**

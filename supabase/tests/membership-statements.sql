@@ -45,28 +45,7 @@ begin
     raise exception 'A season and competition must have one statement per player';
   exception when unique_violation then null;
   end;
-  begin
-    perform public.assign_membership_statement('70000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000001');
-    raise exception 'Access to an unrelated player account must be rejected';
-  exception when invalid_parameter_value then null;
-  end;
 end $$;
-
-set local request.jwt.claims = '{"sub":"50000000-0000-4000-8000-000000000001","email":"membership-player@example.test"}';
-do $$ begin assert (select count(*) from public.membership_statements) = 0; end $$;
-
-set local request.jwt.claims = '{"sub":"50000000-0000-4000-8000-000000000003","email":"membership-admin@example.test"}';
-select public.assign_membership_statement('70000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001');
-
-set local request.jwt.claims = '{"sub":"50000000-0000-4000-8000-000000000001","email":"membership-player@example.test"}';
-do $$ begin
-  assert (select count(*) from public.membership_statements) = 1;
-  assert (select balance_cents is null from public.membership_statements);
-end $$;
-
-set local request.jwt.claims = '{"sub":"50000000-0000-4000-8000-000000000002","email":"membership-sport@example.test"}';
-select public.review_player_link('unlink', '50000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001');
-select public.review_player_link('link', '50000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001');
 
 set local request.jwt.claims = '{"sub":"50000000-0000-4000-8000-000000000001","email":"membership-player@example.test"}';
 do $$ begin assert (select count(*) from public.membership_statements) = 0; end $$;

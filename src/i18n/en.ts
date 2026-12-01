@@ -24,12 +24,40 @@ import type { Catalogue } from './es'
  */
 export const en: Catalogue = {
   // Player account.
-  'Cuenta corriente': 'Account statement',
-  'La liga todavía no habilitó estados de cuenta para tu usuario.':
-    'The league has not enabled account statements for your username yet.',
-  'Pagos registrados': 'Recorded payments',
-  'Saldo pendiente': 'Outstanding balance',
-  'Sin confirmar': 'Unconfirmed',
+  Principiante: 'Beginner',
+  Intermedio: 'Intermediate',
+  Defensa: 'Defense',
+  Ala: 'Wing',
+  Center: 'Center',
+  Avanzado: 'Advanced',
+  'Completar mis datos': 'Complete my details',
+  'Completá todos los datos del registro.':
+    'Complete every registration field.',
+  'Correo electrónico': 'Email address',
+  Documento: 'ID document',
+  'Fecha de nacimiento': 'Date of birth',
+  Teléfono: 'Phone number',
+  'Posición deportiva (hasta dos)': 'Playing position (up to two)',
+  'Me anoto como': 'I am signing up as',
+  'Si no hay cupo, quiero quedar como suplente':
+    'If there is no spot left, I want to stay on as a substitute',
+  'También quiero colaborar (opcional)': 'I also want to help (optional)',
+  'Quiero ser árbitro': 'I want to referee',
+  'Quiero ser mesa': 'I want to work the scorer’s table',
+  'Nivel deportivo': 'Playing level',
+  'Torneo en el que participás': 'Tournament you play in',
+  'Elegí una opción': 'Choose an option',
+  'Ambos torneos': 'Both tournaments',
+  'Ningún torneo': 'No tournament',
+  '¿Ya sos socio activo de la liga?':
+    'Are you already an active league member?',
+  Sí: 'Yes',
+  No: 'No',
+  'Crear una cuenta en la web no te hace socio. La liga verifica tu condición de socio.':
+    'Creating a website account does not make you a member. The league verifies membership.',
+  'Guardar mis datos': 'Save my details',
+  Cancelar: 'Cancel',
+  'Entrar como jugador de prueba': 'Sign in as a test player',
   'Mi cuenta': 'My account',
   'Cerrar sesión': 'Sign out',
   'No pudimos iniciar sesión.': "We couldn't sign you in.",
@@ -106,6 +134,42 @@ export const en: Catalogue = {
   Puntos: 'Points',
   'Partidos como arquero': 'Games in goal',
   'Porcentaje de atajadas': 'Save percentage',
+  // Player account: the avatar.
+  'Tu foto': 'Your photo',
+  'No pudimos cargar tu avatar.': 'We could not load your avatar.',
+  'Cambiar avatar': 'Change avatar',
+  'Elegí un avatar': 'Choose an avatar',
+  'Cargando avatares…': 'Loading avatars…',
+  'La liga todavía no cargó avatares. Podés subir tu foto.':
+    'The league has not added any avatars yet. You can upload your photo.',
+  'Subir mi foto': 'Upload my photo',
+  'Elegí tu foto': 'Choose your photo',
+  'Quitar avatar': 'Remove avatar',
+  Listo: 'Done',
+  'Tu foto la ven solo vos y la administración de la liga. Se guarda recortada en un cuadrado chico.':
+    'Only you and the league administration can see your photo. It is stored cropped to a small square.',
+  'Guardando tu avatar…': 'Saving your avatar…',
+  'Tu avatar quedó guardado.': 'Your avatar was saved.',
+  'Quitamos tu avatar.': 'We removed your avatar.',
+  'Ese avatar ya no está disponible. Elegí otro.':
+    'That avatar is no longer available. Choose another one.',
+  'No pudimos guardar tu avatar. Probá de nuevo.':
+    'We could not save your avatar. Please try again.',
+  'No pudimos quitar tu avatar. Probá de nuevo.':
+    'We could not remove your avatar. Please try again.',
+  'La foto tiene que ser JPG, PNG o WEBP.':
+    'The photo has to be a JPG, PNG or WEBP.',
+  'La foto pesa más de 25 MB. Elegí una más liviana.':
+    'The photo is larger than 25 MB. Choose a smaller one.',
+  'No pudimos preparar la foto. Probá con otra.':
+    'We could not prepare the photo. Try another one.',
+  'La foto sigue pesando demasiado después de reducirla. Probá con otra.':
+    'The photo is still too large after shrinking it. Try another one.',
+  'No pudimos subir la foto. Tu avatar anterior sigue igual.':
+    'We could not upload the photo. Your previous avatar is unchanged.',
+  'Tu foto anterior sigue guardada en privado: no pudimos borrarla.':
+    'Your previous photo is still stored privately: we could not delete it.',
+  'Borrar mi foto': 'Delete my photo',
   // Navigation and the shell.
   Inicio: 'Home',
   Historia: 'Our story',
@@ -254,6 +318,27 @@ export const en: Catalogue = {
 
   'Hay una versión nueva del sitio.': 'There is a new version of the site.',
   Actualizar: 'Update',
+  // The tournament calls on the home, and the season they fold away.
+  'Se viene': 'Coming up',
+  'Próximos torneos': 'Upcoming tournaments',
+  Comienza: 'Starts',
+  Dónde: 'Where',
+  'Inscripción hasta': 'Registration until',
+  'Fecha a confirmar': 'Date to be confirmed',
+  'Lugar a confirmar': 'Venue to be confirmed',
+  'Inscripción abierta': 'Registration open',
+  'Inscripción cerrada': 'Registration closed',
+  'En curso': 'Under way',
+  'Lo que ya se jugó': 'Already played',
+  'Torneos anteriores': 'Previous tournaments',
+  'Fixture, tablas y equipos': 'Fixture, tables and teams',
+  // The conditions a call publishes.
+  Modalidad: 'Format',
+  Mixto: 'Mixed',
+  Femenino: 'Women’s',
+  Cupo: 'Spots',
+  '{n} jugadores': '{n} players',
+  Seña: 'Deposit',
   // The hero.
   'Hockey sobre Hielo': 'Ice Hockey',
   Hockey: 'Hockey',

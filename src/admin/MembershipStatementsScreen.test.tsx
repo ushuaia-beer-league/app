@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MembershipStatementsScreen } from './MembershipStatementsScreen'
@@ -8,7 +8,6 @@ import * as statements from '../player/membershipQueries'
 vi.mock('../player/playerAccounts', async (load) => ({
   ...(await load<typeof accounts>()),
   loadPlayerCatalog: vi.fn(),
-  loadPlayerLinksForReview: vi.fn(),
 }))
 vi.mock('../player/membershipQueries')
 
@@ -36,21 +35,9 @@ describe('membership statement assignment', () => {
         team_players: [],
       },
     ])
-    vi.mocked(accounts.loadPlayerLinksForReview).mockResolvedValue({
-      accounts: [
-        {
-          user_id: 'user',
-          username: 'ana',
-          full_name: 'Ana Pérez',
-          player_id: 'player',
-          player: null,
-        },
-      ],
-      requests: [],
-    })
   })
 
-  it('keeps an unknown balance visible and requires explicit player access', async () => {
+  it('keeps an unknown balance visible and assigns without sharing it with the player', async () => {
     render(
       <MemoryRouter>
         <MembershipStatementsScreen />
@@ -62,20 +49,46 @@ describe('membership statement assignment', () => {
     expect(screen.getByText(/Saldo pendiente · Sin confirmar/)).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Pérez Ana' }))
 
-    const enable = screen.getByRole('checkbox', {
-      name: 'Habilitar la consulta privada para @ana',
-    })
-    expect(enable).not.toBeChecked()
-    fireEvent.click(enable)
+    expect(screen.queryByRole('checkbox', { name: /consulta privada/ })).toBe(
+      null,
+    )
+    expect(screen.queryByText(/Visible para|Visibilidad para/)).toBe(null)
     fireEvent.click(screen.getByRole('button', { name: 'Guardar asignación' }))
 
     expect(statements.assignMembershipStatement).toHaveBeenCalledWith(
       'statement',
       'player',
-      'user',
     )
     expect(
       await screen.findByText('La asignación quedó guardada.'),
     ).toBeVisible()
+  })
+
+  it('keeps the form open and says so when the assignment is refused', async () => {
+    vi.mocked(statements.assignMembershipStatement)
+      .mockRejectedValueOnce({ code: '23505' })
+      .mockRejectedValueOnce({ code: '42501' })
+    render(
+      <MemoryRouter>
+        <MembershipStatementsScreen />
+      </MemoryRouter>,
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Asignar ficha' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pérez Ana' }))
+    const save = screen.getByRole('button', { name: 'Guardar asignación' })
+
+    fireEvent.click(save)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'La ficha ya tiene una cuenta corriente para esa temporada y competencia.',
+    )
+    fireEvent.click(save)
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'No pudimos guardar la asignación.',
+      ),
+    )
+    expect(screen.queryByText('La asignación quedó guardada.')).toBe(null)
   })
 })

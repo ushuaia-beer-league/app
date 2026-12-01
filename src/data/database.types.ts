@@ -14,6 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_avatars: {
+        Row: {
+          avatar_id: string | null
+          photo_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_id?: string | null
+          photo_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_id?: string | null
+          photo_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'account_avatars_avatar_id_fkey'
+            columns: ['avatar_id']
+            isOneToOne: false
+            referencedRelation: 'avatars'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'account_avatars_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: true
+            referencedRelation: 'player_accounts'
+            referencedColumns: ['user_id']
+          },
+        ]
+      }
+      avatars: {
+        Row: {
+          active: boolean
+          created_at: string
+          display_order: number
+          id: string
+          image_path: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_path: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_path?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admins: {
         Row: {
           active: boolean
@@ -978,6 +1044,185 @@ export type Database = {
           },
         ]
       }
+      tournament_calls: {
+        Row: {
+          competition_key: string | null
+          created_at: string
+          deposit_cents: number | null
+          gender: string | null
+          id: string
+          name: string
+          registration_closes_on: string | null
+          season_id: string | null
+          starts_on: string | null
+          status: string
+          substitute_goalkeepers_per_team: number
+          team_count: number | null
+          total_fee_cents: number | null
+          total_players: number | null
+          updated_at: string
+          venue: string | null
+          venue_note: string | null
+        }
+        Insert: {
+          competition_key?: string | null
+          created_at?: string
+          deposit_cents?: number | null
+          gender?: string | null
+          id?: string
+          name: string
+          registration_closes_on?: string | null
+          season_id?: string | null
+          starts_on?: string | null
+          status?: string
+          substitute_goalkeepers_per_team?: number
+          team_count?: number | null
+          total_fee_cents?: number | null
+          total_players?: number | null
+          updated_at?: string
+          venue?: string | null
+          venue_note?: string | null
+        }
+        Update: {
+          competition_key?: string | null
+          created_at?: string
+          deposit_cents?: number | null
+          gender?: string | null
+          id?: string
+          name?: string
+          registration_closes_on?: string | null
+          season_id?: string | null
+          starts_on?: string | null
+          status?: string
+          substitute_goalkeepers_per_team?: number
+          team_count?: number | null
+          total_fee_cents?: number | null
+          total_players?: number | null
+          updated_at?: string
+          venue?: string | null
+          venue_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tournament_calls_competition_key_fkey'
+            columns: ['competition_key']
+            isOneToOne: false
+            referencedRelation: 'competitions'
+            referencedColumns: ['key']
+          },
+          {
+            foreignKeyName: 'tournament_calls_season_id_fkey'
+            columns: ['season_id']
+            isOneToOne: false
+            referencedRelation: 'seasons'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      tournament_quota_rules: {
+        Row: {
+          call_id: string | null
+          created_at: string
+          dimension: string
+          id: string
+          match_value: string
+          max_count: number | null
+          min_count: number | null
+          sort_order: number
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          call_id?: string | null
+          created_at?: string
+          dimension: string
+          id?: string
+          match_value: string
+          max_count?: number | null
+          min_count?: number | null
+          sort_order?: number
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          call_id?: string | null
+          created_at?: string
+          dimension?: string
+          id?: string
+          match_value?: string
+          max_count?: number | null
+          min_count?: number | null
+          sort_order?: number
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tournament_quota_rules_call_id_fkey'
+            columns: ['call_id']
+            isOneToOne: false
+            referencedRelation: 'tournament_calls'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'tournament_quota_rules_template_id_fkey'
+            columns: ['template_id']
+            isOneToOne: false
+            referencedRelation: 'tournament_templates'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      tournament_templates: {
+        Row: {
+          competition_key: string | null
+          created_at: string
+          deposit_cents: number | null
+          gender: string | null
+          id: string
+          name: string
+          substitute_goalkeepers_per_team: number
+          team_count: number | null
+          total_fee_cents: number | null
+          total_players: number | null
+          updated_at: string
+        }
+        Insert: {
+          competition_key?: string | null
+          created_at?: string
+          deposit_cents?: number | null
+          gender?: string | null
+          id?: string
+          name: string
+          substitute_goalkeepers_per_team?: number
+          team_count?: number | null
+          total_fee_cents?: number | null
+          total_players?: number | null
+          updated_at?: string
+        }
+        Update: {
+          competition_key?: string | null
+          created_at?: string
+          deposit_cents?: number | null
+          gender?: string | null
+          id?: string
+          name?: string
+          substitute_goalkeepers_per_team?: number
+          team_count?: number | null
+          total_fee_cents?: number | null
+          total_players?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'tournament_templates_competition_key_fkey'
+            columns: ['competition_key']
+            isOneToOne: false
+            referencedRelation: 'competitions'
+            referencedColumns: ['key']
+          },
+        ]
+      }
       site_content: {
         Row: {
           body: string
@@ -1033,11 +1278,67 @@ export type Database = {
     Functions: {
       assign_membership_statement: {
         Args: {
-          p_statement_id: string
           p_player_id?: string
-          p_visible_to?: string
+          p_statement_id: string
         }
         Returns: undefined
+      }
+      export_member_directory: {
+        Args: never
+        Returns: {
+          active_tournaments: string
+          balance_cents: number
+          birth_date: string
+          competition: string
+          declared_member: boolean
+          declared_tournament: string
+          document: string
+          due_on: string
+          email: string
+          entry_key: string
+          fee_cents: number
+          full_name: string
+          membership_active: boolean
+          payment_dates: string[]
+          payment_methods: string[]
+          payments_cents: number[]
+          phone: string
+          player_id: string
+          registration_role: string
+          season_year: number
+          sport_level: string
+          sport_position: string
+          statement_id: string
+          substitute_if_full: boolean
+          username: string
+          wants_referee: boolean
+          wants_table: boolean
+        }[]
+      }
+      has_player_registration: { Args: { p_user_id: string }; Returns: boolean }
+      launch_tournament_call: {
+        Args: { p_template_id: string }
+        Returns: string
+      }
+      list_player_segments: {
+        Args: never
+        Returns: {
+          record_key: string
+          player_id: string
+          full_name: string
+          sport_level: string
+          category: number
+        }[]
+      }
+      membership_editor: {
+        Args: { p_player_id?: string; p_statement_id?: string }
+        Returns: {
+          due_on: string
+          fee_cents: number
+          membership_active: boolean
+          payment_dates: string[]
+          payment_methods: string[]
+        }[]
       }
       my_admin_role: { Args: never; Returns: string }
       record_view: { Args: { page: string }; Returns: undefined }
@@ -1058,6 +1359,46 @@ export type Database = {
           p_request_id?: string
           p_user_id: string
         }
+        Returns: undefined
+      }
+      save_league_membership: {
+        Args: { p_active: boolean; p_fee_cents?: number; p_player_id: string }
+        Returns: undefined
+      }
+      save_membership_payment_details: {
+        Args: {
+          p_due_on?: string
+          p_payment_dates: (string | null)[]
+          p_payment_methods: string[]
+          p_statement_id: string
+        }
+        Returns: undefined
+      }
+      save_player_category: {
+        Args: { p_player_id: string; p_category?: number }
+        Returns: undefined
+      }
+      save_player_registration: {
+        Args: {
+          p_birth_date: string
+          p_declared_member: boolean
+          p_declared_tournament: string
+          p_document: string
+          p_full_name: string
+          p_phone: string
+          p_position: string
+          p_registration_role: string
+          p_sport_level: string
+          p_substitute_if_full: boolean
+          p_user_id: string
+          p_username: string
+          p_wants_referee: boolean
+          p_wants_table: boolean
+        }
+        Returns: undefined
+      }
+      set_my_avatar: {
+        Args: { p_avatar_id?: string; p_photo?: boolean }
         Returns: undefined
       }
     }

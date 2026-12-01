@@ -249,6 +249,6 @@ Antes de publicar este acceso, aplicá la migración de cuentas en Supabase y ag
 
 ## Cuentas corrientes
 
-Administración general puede abrir **Cuentas corrientes**, ver los pagos y el saldo por temporada y competencia y asignar las filas pendientes a una ficha. Para que el jugador vea el estado de cuenta en **Mi cuenta**, habilitá la consulta privada para el usuario vinculado después de comprobar su identidad.
+Administración general puede abrir **Cuentas corrientes**, ver los pagos y el saldo por temporada y competencia y asignar las filas pendientes a una ficha. Los jugadores no ven su cuenta corriente en **Mi cuenta**: asignar una fila a una ficha no se la muestra a nadie más.
 
-La carga inicial de 2026 se prepara con `python3 scripts/prepare-membership-statements.py --beer <csv> --wubl <csv> --output <archivo-privado.sql>`. Ejecutá el SQL en Supabase después de aplicar las migraciones de cuentas y cuenta corriente. El archivo de importación contiene datos privados. Guardalo fuera del repositorio. Las coincidencias únicas con el padrón asignan la ficha y dejan pendiente la visibilidad para el jugador. El guion se toma como cero y un saldo vacío queda sin confirmar.
+La carga inicial de 2026 se prepara con `python3 scripts/prepare-membership-statements.py --beer <csv> --wubl <csv> --output <archivo-privado.sql>`. Ejecutá el SQL en Supabase después de aplicar las migraciones de cuentas y cuenta corriente. El archivo de importación contiene datos privados. Guardalo fuera del repositorio. Las coincidencias únicas con el padrón asignan la ficha. El guion se toma como cero y un saldo vacío queda sin confirmar.

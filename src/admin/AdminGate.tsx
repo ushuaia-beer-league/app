@@ -1,3 +1,4 @@
+import { localLeagueSignIn } from '../hooks/localLeagueSignIn'
 import type { AdminStatus } from './useAdminSession'
 import './AdminGate.css'
 
@@ -70,15 +71,32 @@ export function AdminGate({
   }
 
   if (status.state === 'signed-out') {
+    const localSignIn = localLeagueSignIn(
+      'admin',
+      window.location.hostname,
+      import.meta.env,
+    )
     return (
       <div className="admin-gate">
         <h1 className="admin-gate__title">Panel de administración</h1>
-        <p className="admin-gate__message">
-          Ingresá con la cuenta de Google que usás en la liga.
-        </p>
-        <button className="admin-gate__button" type="button" onClick={onSignIn}>
-          Ingresar con Google
-        </button>
+        {localSignIn ? (
+          <a className="admin-gate__button" href={localSignIn}>
+            Entrar como administrador de prueba
+          </a>
+        ) : (
+          <>
+            <p className="admin-gate__message">
+              Ingresá con la cuenta de Google que usás en la liga.
+            </p>
+            <button
+              className="admin-gate__button"
+              type="button"
+              onClick={onSignIn}
+            >
+              Ingresar con Google
+            </button>
+          </>
+        )}
         {error !== null && (
           <p className="admin-gate__error" role="alert">
             {error}

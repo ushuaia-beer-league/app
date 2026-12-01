@@ -246,18 +246,23 @@ end $$;
 
 reset role;
 
+-- Named rather than counted: the four content-administrator policies, plus the
+-- two that 20260807133000_team_logos_storage.sql added so sporting management
+-- can upload crests under `teams/`. A count of four stopped being true then.
 do $$
 declare
-  policies integer;
+  policies text[];
 begin
-  select count(*) into policies
+  select array_agg(p.polname::text order by p.polname) into policies
   from pg_policy p
   join pg_class c on c.oid = p.polrelid
   join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'storage' and c.relname = 'objects' and p.polname like 'media_%';
 
-  assert policies = 4,
-    format('The media bucket needs its four policies, found %s', policies);
+  assert policies = array[
+    'media_delete_content_admin', 'media_insert_content_admin', 'media_insert_sport_teams',
+    'media_read_content_admin', 'media_update_content_admin', 'media_update_sport_teams'
+  ], format('The media bucket has unexpected policies: %s', policies);
 
   assert (select file_size_limit from storage.buckets where id = 'media') = 5242880,
     'The media bucket has to cap a file at 5 MB';

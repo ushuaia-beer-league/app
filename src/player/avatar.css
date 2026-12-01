@@ -1,0 +1,104 @@
+/* The round picture of an account, or its initials. */
+.avatar-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  border: var(--border-width-hairline) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-heading);
+  font-family: var(--font-display);
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.avatar-badge--small {
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--text-xs);
+}
+
+.avatar-badge--large {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: var(--text-xl);
+}
+
+/* Catalogue pictures are drawings: shown whole rather than cropped. */
+.avatar-badge--catalogue,
+.avatar-choice__image {
+  object-fit: contain;
+  background: var(--color-bg);
+}
+
+.avatar-badge--initials {
+  background: var(--color-accent-soft);
+}
+
+.account-header__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.account-header__identity h2 {
+  overflow-wrap: anywhere;
+}
+
+.avatar-picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.avatar-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.avatar-choice {
+  width: 100%;
+  height: 100%;
+  min-height: var(--layout-tap-min);
+  align-content: start;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: var(--border-width-hairline) solid var(--color-border);
+  cursor: pointer;
+}
+
+.avatar-choice[aria-pressed='true'] {
+  border-color: var(--color-border-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.avatar-choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.avatar-choice__image {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-full);
+}
+
+.avatar-picker__file {
+  display: none;
+}
+
+/* An account in an admin list: its badge beside its name. */
+.avatar-named {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

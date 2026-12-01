@@ -209,7 +209,7 @@ corrupts every table on the site.
 
 ## Privacy
 
-Never store, log or display a national ID number, a date of birth, a phone number or a home address. Membership statements are private. League administration can review and assign them, and only the confirmed account holder can read a statement after league administration grants access.
+Never store a home address. Collect document, date of birth and phone only through private player registration. Keep those fields out of public sporting records, logs and seed files. Only league administration can export the private directory. Membership statements are private and readable by the general administrator only. Players never see their own statement, in Mi cuenta or through the API, and assigning a statement to a player shares it with nobody (the league decided this on 2026-11-30). `membership_statements.visible_to` is retired: nothing reads it, so never build access on it again. A player's own avatar photo is personal data: a private bucket, readable only by its owner, sporting management and the general administrator, never on the public site or in an export.
 
 Never put a password, an API secret or a service-role key in the client. The
 reference HTML checks a password in the browser; that is the anti-pattern this

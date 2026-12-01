@@ -10,6 +10,9 @@ vi.mock('../player/playerAccounts', async (load) => ({
   loadPlayerLinksForReview: vi.fn(),
   reviewPlayerLink: vi.fn(),
 }))
+vi.mock('../player/avatarQueries', () => ({
+  loadAccountAvatars: () => Promise.resolve(new Map()),
+}))
 
 describe('player linking in the back office', () => {
   const candidate = {

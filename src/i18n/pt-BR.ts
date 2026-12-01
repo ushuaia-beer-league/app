@@ -26,12 +26,39 @@ import type { Catalogue } from './es'
  */
 export const ptBR: Catalogue = {
   // Player account.
-  'Cuenta corriente': 'Extrato da conta',
-  'La liga todavía no habilitó estados de cuenta para tu usuario.':
-    'A liga ainda não disponibilizou extratos para seu usuário.',
-  'Pagos registrados': 'Pagamentos registrados',
-  'Saldo pendiente': 'Saldo em aberto',
-  'Sin confirmar': 'A confirmar',
+  Principiante: 'Iniciante',
+  Intermedio: 'Intermediário',
+  Defensa: 'Defesa',
+  Ala: 'Ala',
+  Center: 'Centro',
+  Avanzado: 'Avançado',
+  'Completar mis datos': 'Completar meus dados',
+  'Completá todos los datos del registro.':
+    'Preencha todos os campos do cadastro.',
+  'Correo electrónico': 'E-mail',
+  Documento: 'Documento de identidade',
+  'Fecha de nacimiento': 'Data de nascimento',
+  Teléfono: 'Telefone',
+  'Posición deportiva (hasta dos)': 'Posição esportiva (até duas)',
+  'Me anoto como': 'Eu me inscrevo como',
+  'Si no hay cupo, quiero quedar como suplente':
+    'Se não houver vaga, quero ficar como reserva',
+  'También quiero colaborar (opcional)': 'Também quero colaborar (opcional)',
+  'Quiero ser árbitro': 'Quero ser árbitro',
+  'Quiero ser mesa': 'Quero trabalhar na mesa',
+  'Nivel deportivo': 'Nível esportivo',
+  'Torneo en el que participás': 'Torneio em que você joga',
+  'Elegí una opción': 'Escolha uma opção',
+  'Ambos torneos': 'Ambos os torneios',
+  'Ningún torneo': 'Nenhum torneio',
+  '¿Ya sos socio activo de la liga?': 'Você já é sócio ativo da liga?',
+  Sí: 'Sim',
+  No: 'Não',
+  'Crear una cuenta en la web no te hace socio. La liga verifica tu condición de socio.':
+    'Criar uma conta no site não torna você sócio. A liga verifica sua condição de sócio.',
+  'Guardar mis datos': 'Salvar meus dados',
+  Cancelar: 'Cancelar',
+  'Entrar como jugador de prueba': 'Entrar como jogador de teste',
   'Mi cuenta': 'Minha conta',
   'Cerrar sesión': 'Sair',
   'No pudimos iniciar sesión.': 'Não foi possível entrar.',
@@ -109,6 +136,42 @@ export const ptBR: Catalogue = {
   Puntos: 'Pontos',
   'Partidos como arquero': 'Jogos como goleiro',
   'Porcentaje de atajadas': 'Percentual de defesas',
+  // Player account: the avatar.
+  'Tu foto': 'Sua foto',
+  'No pudimos cargar tu avatar.': 'Não conseguimos carregar seu avatar.',
+  'Cambiar avatar': 'Trocar avatar',
+  'Elegí un avatar': 'Escolha um avatar',
+  'Cargando avatares…': 'Carregando avatares…',
+  'La liga todavía no cargó avatares. Podés subir tu foto.':
+    'A liga ainda não adicionou avatares. Você pode enviar sua foto.',
+  'Subir mi foto': 'Enviar minha foto',
+  'Elegí tu foto': 'Escolha sua foto',
+  'Quitar avatar': 'Remover avatar',
+  Listo: 'Pronto',
+  'Tu foto la ven solo vos y la administración de la liga. Se guarda recortada en un cuadrado chico.':
+    'Só você e a administração da liga veem sua foto. Ela é guardada recortada em um quadrado pequeno.',
+  'Guardando tu avatar…': 'Salvando seu avatar…',
+  'Tu avatar quedó guardado.': 'Seu avatar foi salvo.',
+  'Quitamos tu avatar.': 'Removemos seu avatar.',
+  'Ese avatar ya no está disponible. Elegí otro.':
+    'Esse avatar não está mais disponível. Escolha outro.',
+  'No pudimos guardar tu avatar. Probá de nuevo.':
+    'Não conseguimos salvar seu avatar. Tente novamente.',
+  'No pudimos quitar tu avatar. Probá de nuevo.':
+    'Não conseguimos remover seu avatar. Tente novamente.',
+  'La foto tiene que ser JPG, PNG o WEBP.':
+    'A foto precisa ser JPG, PNG ou WEBP.',
+  'La foto pesa más de 25 MB. Elegí una más liviana.':
+    'A foto tem mais de 25 MB. Escolha uma menor.',
+  'No pudimos preparar la foto. Probá con otra.':
+    'Não conseguimos preparar a foto. Tente outra.',
+  'La foto sigue pesando demasiado después de reducirla. Probá con otra.':
+    'A foto continua grande demais depois de reduzida. Tente outra.',
+  'No pudimos subir la foto. Tu avatar anterior sigue igual.':
+    'Não conseguimos enviar a foto. Seu avatar anterior continua igual.',
+  'Tu foto anterior sigue guardada en privado: no pudimos borrarla.':
+    'Sua foto anterior continua guardada de forma privada: não conseguimos apagá-la.',
+  'Borrar mi foto': 'Apagar minha foto',
   // Navigation and the shell.
   Inicio: 'Início',
   Historia: 'Nossa história',
@@ -261,6 +324,27 @@ export const ptBR: Catalogue = {
 
   'Hay una versión nueva del sitio.': 'Há uma versão nova do site.',
   Actualizar: 'Atualizar',
+  // The tournament calls on the home, and the season they fold away.
+  'Se viene': 'Vem aí',
+  'Próximos torneos': 'Próximos torneios',
+  Comienza: 'Começa',
+  Dónde: 'Onde',
+  'Inscripción hasta': 'Inscrições até',
+  'Fecha a confirmar': 'Data a confirmar',
+  'Lugar a confirmar': 'Local a confirmar',
+  'Inscripción abierta': 'Inscrições abertas',
+  'Inscripción cerrada': 'Inscrições encerradas',
+  'En curso': 'Em andamento',
+  'Lo que ya se jugó': 'O que já foi jogado',
+  'Torneos anteriores': 'Torneios anteriores',
+  'Fixture, tablas y equipos': 'Calendário, tabelas e times',
+  // The conditions a call publishes.
+  Modalidad: 'Modalidade',
+  Mixto: 'Misto',
+  Femenino: 'Feminino',
+  Cupo: 'Vagas',
+  '{n} jugadores': '{n} jogadores',
+  Seña: 'Sinal',
   // The hero.
   'Hockey sobre Hielo': 'Hóquei no Gelo',
   Hockey: 'Hóquei',

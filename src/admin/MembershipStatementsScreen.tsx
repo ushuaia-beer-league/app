@@ -1,26 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MembershipSummary } from '../player/MembershipStatements'
+import { MemberDirectoryExport } from './MemberDirectoryExport'
+import { MembershipDetailsEditor } from './MembershipDetailsEditor'
 import {
   assignMembershipStatement,
   loadMembershipStatements,
 } from '../player/membershipQueries'
 import {
   loadPlayerCatalog,
-  loadPlayerLinksForReview,
   playerErrorCode,
+  type PlayerCandidate,
 } from '../player/playerAccounts'
 import { findPlayerNames } from '../player/playerNames'
 import { PlayerPicker } from '../player/PlayerPicker'
 import { usePlayerResource } from '../player/usePlayerResource'
 
 async function loadScreen() {
-  const [statements, players, links] = await Promise.all([
+  const [statements, players] = await Promise.all([
     loadMembershipStatements(),
     loadPlayerCatalog(),
-    loadPlayerLinksForReview(),
   ])
-  return { statements, players, accounts: links.accounts }
+  return { statements, players }
 }
 
 type ScreenData = Awaited<ReturnType<typeof loadScreen>>
@@ -32,6 +32,10 @@ export function MembershipStatementsScreen() {
   const [pendingOnly, setPendingOnly] = useState(false)
   const [selected, setSelected] = useState<Statement | null>(null)
   const [notice, setNotice] = useState(false)
+  const [editing, setEditing] = useState<Statement | null>(null)
+  const [membershipSearch, setMembershipSearch] = useState(false)
+  const [membershipPlayer, setMembershipPlayer] =
+    useState<PlayerCandidate | null>(null)
   const visible = (data?.statements ?? []).filter(
     (statement) => !pendingOnly || !statement.player_id,
   )
@@ -51,6 +55,42 @@ export function MembershipStatementsScreen() {
       <Link className="admin__help" to="/admin/manual#cuentas-corrientes">
         ¿Cómo funciona?
       </Link>
+      <div className="player-actions">
+        <MemberDirectoryExport />
+        {data && (
+          <button
+            type="button"
+            className="player-action player-action--quiet"
+            onClick={() => {
+              setMembershipPlayer(null)
+              setMembershipSearch((open) => !open)
+            }}
+          >
+            Gestionar socios
+          </button>
+        )}
+      </div>
+      {data && membershipSearch && (
+        <section className="player-card">
+          <h2>Buscar ficha para gestionar la membresía</h2>
+          {!membershipPlayer && (
+            <PlayerPicker
+              players={data.players}
+              initialQuery=""
+              onChoose={setMembershipPlayer}
+            />
+          )}
+          {membershipPlayer && (
+            <MembershipDetailsEditor
+              key={membershipPlayer.id}
+              name={membershipPlayer.full_name}
+              statement={null}
+              playerId={membershipPlayer.id}
+              onClose={() => setMembershipPlayer(null)}
+            />
+          )}
+        </section>
+      )}
       {loading && <p role="status">Cargando cuentas corrientes…</p>}
       {failed && (
         <p role="alert">
@@ -85,9 +125,6 @@ export function MembershipStatementsScreen() {
               const player = data.players.find(
                 (item) => item.id === statement.player_id,
               )
-              const account = data.accounts.find(
-                (item) => item.user_id === statement.visible_to,
-              )
               return (
                 <li key={statement.id}>
                   <h2>{statement.source_name}</h2>
@@ -96,11 +133,6 @@ export function MembershipStatementsScreen() {
                     {player
                       ? `Ficha asignada · ${player.full_name}`
                       : 'Sin ficha asignada'}
-                  </p>
-                  <p>
-                    {account
-                      ? `Visible para @${account.username}`
-                      : 'Visibilidad para el jugador pendiente'}
                   </p>
                   <button
                     type="button"
@@ -112,6 +144,21 @@ export function MembershipStatementsScreen() {
                   >
                     {player ? 'Editar asignación' : 'Asignar ficha'}
                   </button>
+                  <button
+                    type="button"
+                    className="player-action player-action--quiet"
+                    onClick={() => setEditing(statement)}
+                  >
+                    Editar pagos y membresía
+                  </button>
+                  {editing?.id === statement.id && (
+                    <MembershipDetailsEditor
+                      name={statement.source_name}
+                      statement={statement}
+                      playerId={statement.player_id}
+                      onClose={() => setEditing(null)}
+                    />
+                  )}
                 </li>
               )
             })}
@@ -148,30 +195,22 @@ function StatementAssignment({
 }) {
   const [playerId, setPlayerId] = useState(statement.player_id)
   const [choose, setChoose] = useState(!statement.player_id)
-  const [share, setShare] = useState(Boolean(statement.visible_to))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const player = data.players.find((item) => item.id === playerId)
-  const account = playerId
-    ? data.accounts.find((item) => item.player_id === playerId)
-    : undefined
 
   async function save() {
     if (busy) return
     setBusy(true)
     setError(null)
     try {
-      await assignMembershipStatement(
-        statement.id,
-        playerId,
-        share ? (account?.user_id ?? null) : null,
-      )
+      await assignMembershipStatement(statement.id, playerId)
       onSaved()
     } catch (failure) {
       setError(
         playerErrorCode(failure) === '23505'
           ? 'La ficha ya tiene una cuenta corriente para esa temporada y competencia.'
-          : 'No pudimos guardar la asignación. Verificá que la ficha siga vinculada a la cuenta correcta.',
+          : 'No pudimos guardar la asignación.',
       )
     } finally {
       setBusy(false)
@@ -192,7 +231,6 @@ function StatementAssignment({
           onChoose={(choice) => {
             setPlayerId(choice.id)
             setChoose(false)
-            setShare(false)
           }}
         />
       )}
@@ -205,20 +243,6 @@ function StatementAssignment({
         >
           Elegir otra ficha
         </button>
-      )}
-      {account && (
-        <label className="player-checkbox">
-          <input
-            type="checkbox"
-            checked={share}
-            onChange={(event) => setShare(event.target.checked)}
-            disabled={busy}
-          />
-          Habilitar la consulta privada para @{account.username}
-        </label>
-      )}
-      {player && !account && (
-        <p>El jugador todavía no tiene una cuenta vinculada a esta ficha.</p>
       )}
       {error && <p role="alert">{error}</p>}
       <div className="player-actions">
@@ -237,7 +261,6 @@ function StatementAssignment({
             disabled={busy}
             onClick={() => {
               setPlayerId(null)
-              setShare(false)
               setChoose(false)
             }}
           >
@@ -254,5 +277,35 @@ function StatementAssignment({
         </button>
       </div>
     </section>
+  )
+}
+
+function MembershipSummary({ statement }: { statement: Statement }) {
+  const money = new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+  })
+  const competition =
+    statement.competition_key === 'beer' ? 'Beer League' : 'Women’s Beer League'
+  return (
+    <>
+      <strong>
+        {competition} · {statement.season_year}
+      </strong>
+      <p>
+        Pagos registrados ·{' '}
+        {statement.payments_cents.length
+          ? statement.payments_cents
+              .map((amount) => money.format(amount / 100))
+              .join(' / ')
+          : '–'}
+      </p>
+      <p>
+        Saldo pendiente ·{' '}
+        {statement.balance_cents === null
+          ? 'Sin confirmar'
+          : money.format(statement.balance_cents / 100)}
+      </p>
+    </>
   )
 }

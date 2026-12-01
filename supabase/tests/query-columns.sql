@@ -13,9 +13,9 @@
 --
 -- It reads nothing but the catalogue, writes nothing, and needs no transaction.
 --
--- The two lists below are the select lists in `src/data/season-source.ts` and
--- `src/admin/adminQueries.ts`. They are copied by hand, so a query added without
--- coming back here is simply not covered: this file catches the schema drifting
+-- The two lists below are the select lists in `src/data/season-source.ts`,
+-- `src/admin/adminQueries.ts` and `src/data/queries.ts`. They are copied by
+-- hand, so a query added without coming back here is simply not covered: this file catches the schema drifting
 -- away from the code, not the code growing past the file. When a screen starts
 -- selecting something new, add it.
 --
@@ -32,6 +32,9 @@ begin
   select string_agg(format('%s.%s', tbl, col), ', ' order by tbl, col) into missing
   from (values
     ('admins','active'),('admins','display_name'),('admins','email'),('admins','role'),
+    -- src/player/avatarQueries.ts and src/admin/avatarCatalogueQueries.ts.
+    ('account_avatars','avatar_id'),('account_avatars','photo_path'),('account_avatars','user_id'),
+    ('avatars','active'),('avatars','display_order'),('avatars','id'),('avatars','image_path'),('avatars','name'),
     ('competitions','active'),('competitions','description'),('competitions','key'),('competitions','name'),
     ('matches','away_goals'),('matches','away_team_id'),('matches','competition_key'),('matches','home_goals'),
     ('matches','home_team_id'),('matches','id'),('matches','match_date'),('matches','notes'),
@@ -54,7 +57,23 @@ begin
     ('team_players','jersey_number'),('team_players','player_id'),('team_players','season_id'),
     ('team_players','team_id'),
     ('teams','active'),('teams','colour'),('teams','competition_key'),('teams','full_name'),
-    ('teams','id'),('teams','logo_url'),('teams','nickname'),('teams','short_name'),('teams','slug')
+    ('teams','id'),('teams','logo_url'),('teams','nickname'),('teams','short_name'),('teams','slug'),
+    ('tournament_calls','competition_key'),('tournament_calls','created_at'),('tournament_calls','id'),
+    ('tournament_calls','name'),('tournament_calls','registration_closes_on'),
+    ('tournament_calls','season_id'),('tournament_calls','starts_on'),('tournament_calls','status'),
+    ('tournament_calls','venue'),('tournament_calls','venue_note'),
+    ('tournament_calls','deposit_cents'),('tournament_calls','gender'),
+    ('tournament_calls','substitute_goalkeepers_per_team'),('tournament_calls','team_count'),
+    ('tournament_calls','total_fee_cents'),('tournament_calls','total_players'),
+    ('tournament_quota_rules','call_id'),('tournament_quota_rules','dimension'),
+    ('tournament_quota_rules','id'),('tournament_quota_rules','match_value'),
+    ('tournament_quota_rules','max_count'),('tournament_quota_rules','min_count'),
+    ('tournament_quota_rules','sort_order'),('tournament_quota_rules','template_id'),
+    ('tournament_templates','competition_key'),('tournament_templates','created_at'),
+    ('tournament_templates','deposit_cents'),('tournament_templates','gender'),
+    ('tournament_templates','id'),('tournament_templates','name'),
+    ('tournament_templates','substitute_goalkeepers_per_team'),('tournament_templates','team_count'),
+    ('tournament_templates','total_fee_cents'),('tournament_templates','total_players')
   ) as wanted(tbl, col)
   where not exists (
     select 1 from information_schema.columns c
@@ -84,7 +103,9 @@ begin
     -- The published statistics, which name a player when the import could match
     -- one and keep the printed name when it could not.
     ('published_player_stats_player_id_fkey'),
-    ('published_goalie_stats_player_id_fkey')
+    ('published_goalie_stats_player_id_fkey'),
+    -- An account's avatar, embedded from its choice by name.
+    ('account_avatars_avatar_id_fkey')
   ) as needed(conname)
   where not exists (
     select 1 from pg_constraint c where c.conname = needed.conname and c.contype = 'f'

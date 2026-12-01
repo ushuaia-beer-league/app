@@ -757,6 +757,20 @@ only the matchups. Use the calendar CSV for results.
     expensive answer, sponsors per season, is only worth building the year two
     seasons have to be shown side by side.
 
+14. **Tournament calls ("convocatorias") and registration for the next tournament.** Answered 30 November 2026, in several messages. Built so far: `public.tournament_calls`, the panel screen that creates, publishes, closes and cancels a call, and the home that changes once one is published (slice 1); the structure, conditions, quota rules and templates, with the public card showing gender, size and deposit (slice 2, 1 December 2026). Registration to a call, and with it the substitute/waiting-list behaviour over a quota, is decided and **not built yet**.
+
+    - **What the home does.** The owner's words: "Que luego de cargar el nuevo o los nuevos torneos, la página reduzca el torneo anterior a una solapa y que diga los torneos por venir, con su fecha de comienzo, nombre y dónde", and "que se haga cuando recién lanzás la convocatoria del próximo torneo". Asked what "burbujas del torneo anterior" meant: the previous tournament becomes "una caja, una burbuja", which opens "como un menú desplegable"; "una vez que ya está corriendo un torneo nuevo, eso es una opción que se redujo"; and "que tengas un sector en el cual tengas torneos viejos". Built as: a published call (not a draft) lists the coming tournaments on the home and folds the current season into a box under "Torneos anteriores"; with no published call the home is unchanged.
+    - **A call is not a season.** Several calls per year must be possible and `seasons` holds one row per year, so a call links to a competition and to a season only optionally. Defaults chosen by the developer, not objected to.
+    - **Quotas are per tournament, by category and by position**, not per team.
+    - **Over quota, nobody is rejected.** The extra registrant can stay as a substitute or on a waiting list.
+    - **Goalkeepers: one per team**, and a team may also have a substitute goalkeeper.
+    - **Tournament size is a fixed total of players set per tournament.** Teams are formed from that total; it is not teams times players per team.
+    - **Gender condition:** a tournament is mixed or women's. There is no men's-only option for now (this corrects an earlier "men's or women's" relay of the same answer).
+    - **Deposit ("seña"):** an amount set per tournament, paid to enter; the rest is paid when the tournament starts. The owner's words: "Como una seña debería ser. [...] Porque después se paga en el torneo. Para cuando inicia el torneo se paga." A first relay described it as "la cuota al día", the membership being up to date; the owner then clarified it is the tournament's own amount, not membership status.
+    - **Registration answers are per tournament.** For each new tournament the player answers again (position, player or substitute, referee, scoring table), because they may choose differently each time. The answers in the player's profile only prefill the form.
+
+    The table was shaped so none of this needs it rebuilt: quotas, the per-tournament registration and its answers are rows that point at a call's id, and the size, gender condition and deposit are plain columns to add to `tournament_calls` when that slice is built.
+
 ---
 
 ## 10. Decisions already taken

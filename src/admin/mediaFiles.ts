@@ -135,6 +135,14 @@ export function mediaExtension(file: PickedFile): string {
  * store exactly this string, so the bucket can be renamed or fronted by a CDN
  * without rewriting a single row.
  */
+/**
+ * Where a catalogue avatar lives: `avatars/<id>.<ext>`. No year, because the
+ * catalogue is the league's and outlives every season.
+ */
+export function avatarImagePath(file: PickedFile, id: string): string {
+  return `avatars/${id}.${mediaExtension(file)}`
+}
+
 export function mediaObjectPath(
   folder: 'sponsors' | 'photos' | 'teams',
   year: number,
@@ -193,7 +201,10 @@ export function scaledTo(
  * original. None of those is an error worth stopping an upload for, because the
  * bucket's five-megabyte limit is the actual enforcement and it is still there.
  */
-export async function resizedForUpload(file: File): Promise<Blob> {
+export async function resizedForUpload(
+  file: File,
+  maxSide: number = MEDIA_MAX_SIDE,
+): Promise<Blob> {
   const encodable =
     file.type === 'image/jpeg' ||
     file.type === 'image/png' ||
@@ -209,7 +220,7 @@ export async function resizedForUpload(file: File): Promise<Blob> {
     const bitmap = await createImageBitmap(file, {
       imageOrientation: 'from-image',
     })
-    const size = scaledTo(bitmap.width, bitmap.height)
+    const size = scaledTo(bitmap.width, bitmap.height, maxSide)
 
     const canvas = document.createElement('canvas')
     canvas.width = size.width

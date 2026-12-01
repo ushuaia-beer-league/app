@@ -9,10 +9,13 @@
 }
 
 .admin__bar {
+  /* Above the screen below it, which the open panels cover. */
+  position: relative;
+  z-index: 10;
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-bottom: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width-hairline) solid var(--color-border);
   background: var(--color-surface-sunken);
 }
 
@@ -27,48 +30,189 @@
   color: var(--color-text-muted);
 }
 
+/*
+ * The main menu: three triggers, each with its panel of links. On a phone the
+ * groups are not positioned, so every panel hangs from the whole menu row and
+ * takes its full width; from the tablet breakpoint up each hangs from its own
+ * trigger.
+ */
 .admin__nav {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  gap: 0 var(--space-2);
 }
 
-.admin__nav a {
+.admin__nav-trigger,
+.admin__season-trigger {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   min-height: var(--layout-tap-min);
+  /* Tight on a phone, where the three triggers have to share one row. */
+  padding: 0 var(--space-1);
+  border: 0;
+  border-bottom: var(--border-width-emphasis) solid transparent;
+  background: transparent;
   color: var(--color-text-muted);
+  cursor: pointer;
   font-family: var(--font-condensed);
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* The chevron, drawn by two borders so it needs no icon font. */
+.admin__nav-trigger::after,
+.admin__season-trigger::after {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  margin-top: -0.2em;
+  border-right: var(--border-width-emphasis) solid currentColor;
+  border-bottom: var(--border-width-emphasis) solid currentColor;
+  transform: rotate(45deg);
+}
+
+.admin__nav-trigger[aria-expanded='true']::after,
+.admin__season-trigger[aria-expanded='true']::after {
+  margin-top: 0.2em;
+  transform: rotate(-135deg);
+}
+
+.admin__nav-trigger:hover,
+.admin__nav-trigger[aria-expanded='true'],
+.admin__season-trigger:hover,
+.admin__season-trigger[aria-expanded='true'] {
+  color: var(--color-text-strong);
+}
+
+/* The group holding the current screen, which is the one thing this menu has
+ * to communicate before it is opened. */
+.admin__nav-trigger[aria-current='true'] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.admin__nav-panel,
+.admin__season-panel {
+  position: absolute;
+  /* Over the season row, which is positioned and comes later in the bar. */
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-top: var(--border-width-emphasis) solid var(--color-accent);
+  background: var(--color-bg);
+  list-style: none;
+}
+
+/* `hidden` has to win over the display the open panel needs. */
+.admin__nav-panel[hidden],
+.admin__season-panel[hidden] {
+  display: none;
+}
+
+.admin__nav-panel a,
+.admin__season-new,
+.admin__season-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--layout-tap-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-left: var(--border-width-accent) solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-family: var(--font-condensed);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  text-align: left;
   text-decoration: none;
   text-transform: uppercase;
 }
 
-.admin__nav a:hover {
+.admin__nav-panel a:hover,
+.admin__season-new:hover,
+.admin__season-option:hover {
+  background: var(--color-wash-strong);
   color: var(--color-text-strong);
 }
 
-/* react-router marks the current section, which is the one thing this nav has
- * to communicate. */
-.admin__nav a.active {
-  border-bottom: var(--border-width-emphasis) solid var(--color-accent);
+/* react-router marks the current screen; the chosen season is pressed. */
+.admin__nav-panel a.active,
+.admin__season-option[aria-pressed='true'] {
+  border-left-color: var(--color-accent);
   color: var(--color-accent);
 }
 
 .admin__who {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+}
+
+/* On a phone the address gives way to the two controls beside it. */
+.admin__email {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The season hangs from the whole right-hand block on a phone, like the menu. */
+.admin__season-trigger {
+  border-bottom: 0;
+  color: var(--color-text-strong);
+}
+
+.admin__season-label {
+  color: var(--color-text-muted);
+}
+
+.admin__season-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin__season-status {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.admin__season-option[aria-pressed='true'] .admin__season-status {
+  color: inherit;
+}
+
+.admin__season-new {
+  border-top: var(--border-width-hairline) solid var(--color-border);
+  color: var(--color-accent);
+}
+
+.admin__season-note {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
 }
 
 .admin__signout {
   min-height: var(--layout-tap-min);
   padding: 0 var(--space-2);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width-hairline) solid var(--color-border);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -101,10 +245,62 @@
   color: var(--color-negative);
 }
 
+/*
+ * From a tablet up the menu keeps its three triggers on one row, beside the
+ * brand, and the season row sits under them on the right until a laptop width
+ * leaves room for all three blocks in one line. A trigger must never wrap under
+ * another: its panel would cover the triggers below it.
+ */
 @media (min-width: 42.5em) {
   .admin__bar {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr;
     align-items: center;
     column-gap: var(--space-5);
+  }
+
+  .admin__nav {
+    flex-wrap: nowrap;
+  }
+
+  .admin__who {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .admin__nav-group,
+  .admin__season {
+    position: relative;
+  }
+
+  .admin__nav-trigger,
+  .admin__season-trigger {
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+  }
+
+  .admin__email {
+    flex: none;
+  }
+
+  .admin__nav-panel,
+  .admin__season-panel {
+    right: auto;
+    min-width: 15rem;
+  }
+
+  /* The season sits at the right edge, so its panel opens leftwards. */
+  .admin__season-panel {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (min-width: 64em) {
+  .admin__bar {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .admin__who {
+    grid-column: auto;
   }
 }

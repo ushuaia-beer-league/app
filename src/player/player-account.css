@@ -134,3 +134,17 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+.player-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.player-choices legend {
+  width: 100%;
+  margin-bottom: var(--space-1);
+}

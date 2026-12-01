@@ -1,0 +1,91 @@
+/*
+ * Convocatorias. The list, the fields and the buttons come from
+ * `contentPanel.css`; this adds only what that vocabulary lacks: a select, the
+ * cabecera choice, the inline confirmation and the states.
+ */
+
+.calls {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.calls__facts {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.calls__form .editor__field select {
+  min-height: var(--layout-tap-min);
+  padding: 0 var(--space-2);
+  border: var(--border-width-hairline) solid var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-strong);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+}
+
+.calls__form .editor__field select:focus-visible {
+  border-color: var(--color-border-accent);
+  outline: var(--border-width-emphasis) solid var(--color-accent-soft);
+}
+
+.calls__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+  border: 0;
+}
+
+.calls__choices legend {
+  width: 100%;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-family: var(--font-condensed);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.calls__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-tap-min);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Published and running are the states that change the public home. */
+.calls__state--open,
+.calls__state--closed {
+  border-color: var(--color-positive-line);
+  color: var(--color-positive);
+}
+
+.calls__state--started {
+  border-color: var(--color-border-accent);
+  color: var(--color-accent);
+}
+
+.calls__confirm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-border-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.calls__warning {
+  padding: var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-border-accent);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
